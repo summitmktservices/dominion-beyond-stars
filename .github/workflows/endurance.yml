@@ -24,18 +24,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [0]
+        seed: [1451337, 7826041]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install
+      - name: Select deterministic campaign seed
+        run: node -e 'const fs=require("fs"); const p="scripts/endurance.ts"; const s=fs.readFileSync(p,"utf8"); if(!s.includes("seed:1451337,")) throw Error("Seed template not found"); fs.writeFileSync(p,s.replace("seed:1451337,", "seed:"+process.env.CAMPAIGN_SEED+","))'
+        env:
+          CAMPAIGN_SEED: ${{ matrix.seed }}
       - name: Run real-engine scenario
         run: npm run endurance
         env:
-          ENDURANCE_SCENARIO: ${{ matrix.scenario }}
-          ENDURANCE_TURNS: 500
+          ENDURANCE_SCENARIO: 0
+          ENDURANCE_TURNS: 2000
 # Rerun requested 2026-10-19
